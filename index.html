@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MinasAutos — Compra e Venda de Carros e Motos em Minas Gerais</title>
+<meta name="description" content="Compre e venda carros e motos em Minas Gerais. Anúncios de particulares e revendas em BH, Uberlândia, Juiz de Fora e todo o estado. Grátis para anunciar!">
+<meta name="keywords" content="comprar carro MG, vender carro Minas Gerais, motos usadas BH, carros seminovos Uberlândia, veículos Minas Gerais, classificados veículos MG">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="MinasAutos — Compra e Venda de Veículos em MG">
+<meta property="og:description" content="A plataforma de veículos de Minas Gerais. Anuncie grátis e encontre carros e motos perto de você.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://minasautos.com.br">
+<link rel="canonical" href="https://minasautos.com.br">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="prog" id="prog"><div class="prog-fill" id="prog-fill"></div></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="voltarHome()">Minas<span>Autos</span><small>Veículos em MG</small></div>
+  <div class="nav-r">
+    <div id="nav-logado" style="display:none">
+      <div class="nav-perfil" onclick="abrirPerfil()">
+        <div class="nav-avatar" id="nav-avatar">?</div>
+        <span class="nav-usuario-nome" id="nav-nome">...</span>
+      </div>
+    </div>
+    <div id="nav-btn-login" style="display:flex;gap:6px">
+      <button class="btn-login-nav" onclick="abrirAuth()">Entrar</button>
+      <button class="btn-anunciar" onclick="abrirCadastro()" style="background:var(--cinza);color:var(--texto);border:1.5px solid var(--borda)">Cadastrar</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="tela-home">
+
+  <div class="hero">
+    <div class="hero-badge">🚗 Plataforma 100% mineira</div>
+    <h1>Compre e venda<br>veículos <em>em MG</em></h1>
+    <p>De particular pra particular. Direto no WhatsApp.</p>
+    <div class="busca-card">
+      <div class="tipo-tabs">
+        <button class="tipo-tab ativo" onclick="setTipo(this,'carro')">🚗 Carros</button>
+        <button class="tipo-tab" onclick="setTipo(this,'moto')">🏍️ Motos</button>
+      </div>
+      <div class="busca-campos">
+        <div class="sel-wrap">
+          <input type="text" id="cidade-busca-input" class="cidade-search" placeholder="🔎 Digite a cidade em MG" autocomplete="off">
+          <input type="hidden" id="f-cidade-val">
+        </div>        <div class="busca-grid">
+          <div class="sel-wrap"><select id="f-marca" onchange="atualizarMarcaModelo()"><option value="">Marca</option><option>Fiat</option><option>Volkswagen</option><option>Chevrolet</option><option>Honda</option><option>Toyota</option><option>Hyundai</option><option>Renault</option><option>Jeep</option><option>Nissan</option><option>Ford</option><option>Mitsubishi</option><option>Peugeot</option><option>Citroën</option><option>Kia</option><option>BMW</option><option>Mercedes-Benz</option><option>Audi</option><option>Yamaha</option><option>Suzuki</option><option>Kawasaki</option></select></div>
+          <input type="text" id="f-modelo" placeholder="Modelo (ex: Gol, Argo...)" style="width:100%;padding:13px 14px;border:1.5px solid var(--borda);border-radius:10px;font-size:14px;font-family:Inter,sans-serif;background:var(--cinza);color:var(--texto)" onkeydown="if(event.key==='Enter')buscar()">
+        </div>
+        <div class="busca-grid">
+          <input type="number" id="f-ano-min" placeholder="Ano mín." min="1990" max="2026" style="width:100%;padding:13px 14px;border:1.5px solid var(--borda);border-radius:10px;font-size:14px;font-family:Inter,sans-serif;background:var(--cinza);color:var(--texto)">
+          <input type="number" id="f-ano-max" placeholder="Ano máx." min="1990" max="2026" style="width:100%;padding:13px 14px;border:1.5px solid var(--borda);border-radius:10px;font-size:14px;font-family:Inter,sans-serif;background:var(--cinza);color:var(--texto)">
+        </div>
+        <div class="busca-grid">
+          <input type="number" id="f-preco-min" placeholder="Preço mín. R$" min="0" style="width:100%;padding:13px 14px;border:1.5px solid var(--borda);border-radius:10px;font-size:14px;font-family:Inter,sans-serif;background:var(--cinza);color:var(--texto)">
+          <input type="number" id="f-preco" placeholder="Preço máx. R$" min="0" style="width:100%;padding:13px 14px;border:1.5px solid var(--borda);border-radius:10px;font-size:14px;font-family:Inter,sans-serif;background:var(--cinza);color:var(--texto)">
+        </div>
+        <button class="toggle-avancada" onclick="toggleAvancada()">+ Filtros avançados</button>
+        <div class="busca-avancada" id="busca-avancada">
+          <div class="busca-grid" style="margin-bottom:8px">
+            <input type="number" id="f-km-max" placeholder="Km máximo">
+            <div class="sel-wrap"><select id="f-cambio"><option value="">Câmbio</option><option>Manual</option><option>Automático</option><option>CVT</option></select></div>
+          </div>
+          <div class="sel-wrap" style="margin-bottom:8px"><select id="f-comb"><option value="">Combustível</option><option>Flex</option><option>Gasolina</option><option>Etanol</option><option>Diesel</option><option>Elétrico</option></select></div>
+          <div class="filtro-troca-wrap" id="filtro-troca-wrap" onclick="toggleFiltroTroca()" style="margin-bottom:8px">
+            <input type="checkbox" id="f-troca" onclick="event.stopPropagation()">
+            <span class="filtro-troca-label">🔄 Aceita troca</span>
+          </div>
+        </div>
+        <button class="btn-buscar" onclick="buscar()">🔍 Buscar veículos</button>
+        <button class="btn-anunciar-hero" onclick="anunciarComLogin()">+ Anunciar meu veículo grátis</button>
+        <button onclick="abrirRevendas()" style="width:100%;padding:11px;background:transparent;color:rgba(255,255,255,.8);font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.3);border-radius:10px;cursor:pointer;margin-top:6px">🏪 Sou revenda — ver planos</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><strong>853</strong><span>Municípios em MG</span></div>
+    <div class="stat"><strong>100%</strong><span>Grátis</span></div>
+    <div class="stat"><strong>MG</strong><span>Só Minas</span></div>
+  </div>
+
+
+<!-- SEÇÃO DEMONSTRAÇÃO -->
+<div class="demo-section">
+  <div class="demo-titulo-wrap">
+    <div class="demo-titulo">Veja como fica seu anúncio 👇</div>
+    <div class="demo-sub">Simples, bonito e visto por toda Minas Gerais</div>
+  </div>
+
+  <div class="demo-cards">
+
+    <div class="demo-card">
+      <img class="demo-card-img" src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?w=400&q=80" alt="Carro sedan branco" loading="lazy">
+      <div class="demo-card-body">
+        <div class="demo-card-nome">Fiat Cronos Drive</div>
+        <div class="demo-card-info">2022 · 28.000 km · Flex</div>
+        <div class="demo-card-preco">R$ 72.900</div>
+        <div style="font-size:10px;color:var(--sub)">📍 Belo Horizonte</div>
+      </div>
+    </div>
+
+    <div class="demo-card">
+      <img class="demo-card-img" src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=400&q=80" alt="Carro esportivo vermelho" loading="lazy">
+      <div class="demo-card-body">
+        <div class="demo-card-nome">VW Polo GTS</div>
+        <div class="demo-card-info">2023 · 15.000 km · Flex</div>
+        <div class="demo-card-preco">R$ 98.500</div>
+        <div style="font-size:10px;color:var(--sub)">📍 Uberlândia</div>
+      </div>
+    </div>
+
+    <div class="demo-card">
+      <img class="demo-card-img" src="https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?w=400&q=80" alt="SUV prata" loading="lazy">
+      <div class="demo-card-body">
+        <div class="demo-card-nome">Jeep Compass</div>
+        <div class="demo-card-info">2021 · 42.000 km · Flex</div>
+        <div class="demo-card-preco">R$ 138.000</div>
+        <div style="font-size:10px;color:var(--sub)">📍 Juiz de Fora</div>
+      </div>
+    </div>
+
+    <div class="demo-card">
+      <img class="demo-card-img" src="https://images.unsplash.com/photo-1609521263047-f8f205293f24?w=400&q=80" alt="Pickup preta" loading="lazy">
+      <div class="demo-card-body">
+        <div class="demo-card-nome">Toyota Hilux SR</div>
+        <div class="demo-card-info">2020 · 55.000 km · Diesel</div>
+        <div class="demo-card-preco">R$ 195.000</div>
+        <div style="font-size:10px;color:var(--sub)">📍 Montes Claros</div>
+      </div>
+    </div>
+
+    <div class="demo-card">
+      <img class="demo-card-img" src="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=400&q=80" alt="Carro azul moderno" loading="lazy">
+      <div class="demo-card-body">
+        <div class="demo-card-nome">Hyundai HB20S</div>
+        <div class="demo-card-info">2022 · 31.000 km · Flex</div>
+        <div class="demo-card-preco">R$ 68.900</div>
+        <div style="font-size:10px;color:var(--sub)">📍 Contagem</div>
+      </div>
+    </div>
+
+    <div class="demo-card">
+      <img class="demo-card-img" src="https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=400&q=80" alt="Carro clássico branco" loading="lazy">
+      <div class="demo-card-body">
+        <div class="demo-card-nome">Chevrolet Onix Plus</div>
+        <div class="demo-card-info">2023 · 18.000 km · Flex</div>
+        <div class="demo-card-preco">R$ 85.000</div>
+        <div style="font-size:10px;color:var(--sub)">📍 Varginha</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="demo-cta">
+    <p>Seu veículo pode estar aqui. <strong>Grátis para anunciar!</strong></p>
+    <button class="btn-cta" style="max-width:320px" onclick="anunciarComLogin()">📸 Anunciar meu veículo agora</button>
+  </div>
+</div>
+  <div class="secao">
+    <div class="sec-header">
+      <div class="sec-titulo" id="titulo-sec">Anúncios recentes</div>
+      <a class="sec-link" onclick="limparBusca()">Ver todos →</a>
+    </div>
+    <div class="ordenacao">
+      <button class="ord-btn ativo" onclick="setOrdem(this,'criado_em')">🕐 Mais recentes</button>
+      <button class="ord-btn" onclick="setOrdem(this,'preco_asc')">💰 Menor preço</button>
+      <button class="ord-btn" onclick="setOrdem(this,'preco_desc')">💎 Maior preço</button>
+      <button class="ord-btn" onclick="setOrdem(this,'quilometragem')">📍 Menor km</button>
+    </div>
+    <div class="cards-grid" id="grid-anuncios">
+      <div class="loading"><div class="spinner"></div>Carregando...</div>
+    </div>
+  </div>
+
+  <div class="divisor"></div>
+
+  <div class="secao">
+    <div class="sec-header"><div class="sec-titulo">Buscar por cidade</div></div>
+    <div class="cidades-scroll">
+      <div class="cidade-chip ativa" onclick="filtrarCidade(this,'')"><span class="cn">Todos</span><span class="cq" id="cq-todos">—</span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Belo Horizonte')"><span class="cn">Belo Horizonte</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Contagem')"><span class="cn">Contagem</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Betim')"><span class="cn">Betim</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Ribeirão das Neves')"><span class="cn">Ribeirão das Neves</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Santa Luzia')"><span class="cn">Santa Luzia</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Ibirité')"><span class="cn">Ibirité</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Sabará')"><span class="cn">Sabará</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Vespasiano')"><span class="cn">Vespasiano</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Nova Lima')"><span class="cn">Nova Lima</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Lagoa Santa')"><span class="cn">Lagoa Santa</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Brumadinho')"><span class="cn">Brumadinho</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Esmeraldas')"><span class="cn">Esmeraldas</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Caeté')"><span class="cn">Caeté</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Sete Lagoas')"><span class="cn">Sete Lagoas</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Pedro Leopoldo')"><span class="cn">Pedro Leopoldo</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Matozinhos')"><span class="cn">Matozinhos</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Igarapé')"><span class="cn">Igarapé</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Juatuba')"><span class="cn">Juatuba</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Mateus Leme')"><span class="cn">Mateus Leme</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Florestal')"><span class="cn">Florestal</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Uberlândia')"><span class="cn">Uberlândia</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Uberaba')"><span class="cn">Uberaba</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Araguari')"><span class="cn">Araguari</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Patos de Minas')"><span class="cn">Patos de Minas</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Ituiutaba')"><span class="cn">Ituiutaba</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Patrocínio')"><span class="cn">Patrocínio</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Monte Carmelo')"><span class="cn">Monte Carmelo</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Araxá')"><span class="cn">Araxá</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Frutal')"><span class="cn">Frutal</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Tupaciguara')"><span class="cn">Tupaciguara</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Iturama')"><span class="cn">Iturama</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Coromandel')"><span class="cn">Coromandel</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Campina Verde')"><span class="cn">Campina Verde</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'São Gotardo')"><span class="cn">São Gotardo</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Lagoa Formosa')"><span class="cn">Lagoa Formosa</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Serra do Salitre')"><span class="cn">Serra do Salitre</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Juiz de Fora')"><span class="cn">Juiz de Fora</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Governador Valadares')"><span class="cn">Governador Valadares</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Ipatinga')"><span class="cn">Ipatinga</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Coronel Fabriciano')"><span class="cn">Coronel Fabriciano</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Timóteo')"><span class="cn">Timóteo</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Muriaé')"><span class="cn">Muriaé</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Viçosa')"><span class="cn">Viçosa</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Caratinga')"><span class="cn">Caratinga</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Ponte Nova')"><span class="cn">Ponte Nova</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Leopoldina')"><span class="cn">Leopoldina</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Cataguases')"><span class="cn">Cataguases</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Ubá')"><span class="cn">Ubá</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Santos Dumont')"><span class="cn">Santos Dumont</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Manhuaçu')"><span class="cn">Manhuaçu</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Além Paraíba')"><span class="cn">Além Paraíba</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Raul Soares')"><span class="cn">Raul Soares</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Inhapim')"><span class="cn">Inhapim</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Visconde do Rio Branco')"><span class="cn">Visconde do Rio Branco</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Carangola')"><span class="cn">Carangola</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Manhumirim')"><span class="cn">Manhumirim</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Montes Claros')"><span class="cn">Montes Claros</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Januária')"><span class="cn">Januária</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Pirapora')"><span class="cn">Pirapora</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Bocaiúva')"><span class="cn">Bocaiúva</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Janaúba')"><span class="cn">Janaúba</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Manga')"><span class="cn">Manga</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'São Francisco')"><span class="cn">São Francisco</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Brasília de Minas')"><span class="cn">Brasília de Minas</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Espinosa')"><span class="cn">Espinosa</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Porteirinha')"><span class="cn">Porteirinha</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Salinas')"><span class="cn">Salinas</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Várzea da Palma')"><span class="cn">Várzea da Palma</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Coração de Jesus')"><span class="cn">Coração de Jesus</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Jaíba')"><span class="cn">Jaíba</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Grão Mogol')"><span class="cn">Grão Mogol</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Taiobeiras')"><span class="cn">Taiobeiras</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Poços de Caldas')"><span class="cn">Poços de Caldas</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Varginha')"><span class="cn">Varginha</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Pouso Alegre')"><span class="cn">Pouso Alegre</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Alfenas')"><span class="cn">Alfenas</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Itajubá')"><span class="cn">Itajubá</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Santa Rita do Sapucaí')"><span class="cn">Santa Rita do Sapucaí</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Lavras')"><span class="cn">Lavras</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Passos')"><span class="cn">Passos</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'São Lourenço')"><span class="cn">São Lourenço</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Três Corações')"><span class="cn">Três Corações</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Itaúna')"><span class="cn">Itaúna</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Divinópolis')"><span class="cn">Divinópolis</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Formiga')"><span class="cn">Formiga</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Oliveira')"><span class="cn">Oliveira</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Guaxupé')"><span class="cn">Guaxupé</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Andradas')"><span class="cn">Andradas</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Caxambu')"><span class="cn">Caxambu</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Extrema')"><span class="cn">Extrema</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Ouro Fino')"><span class="cn">Ouro Fino</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Cambuí')"><span class="cn">Cambuí</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Camanducaia')"><span class="cn">Camanducaia</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Monte Sião')"><span class="cn">Monte Sião</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Jacutinga')"><span class="cn">Jacutinga</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Muzambinho')"><span class="cn">Muzambinho</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Campos Gerais')"><span class="cn">Campos Gerais</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Machado')"><span class="cn">Machado</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Caldas')"><span class="cn">Caldas</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Baependi')"><span class="cn">Baependi</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Três Pontas')"><span class="cn">Três Pontas</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Nepomuceno')"><span class="cn">Nepomuceno</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Piumhi')"><span class="cn">Piumhi</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Capitólio')"><span class="cn">Capitólio</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Bambuí')"><span class="cn">Bambuí</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Ouro Preto')"><span class="cn">Ouro Preto</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Mariana')"><span class="cn">Mariana</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Itabira')"><span class="cn">Itabira</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'João Monlevade')"><span class="cn">João Monlevade</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Ouro Branco')"><span class="cn">Ouro Branco</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Congonhas')"><span class="cn">Congonhas</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Conselheiro Lafaiete')"><span class="cn">Conselheiro Lafaiete</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Itabirito')"><span class="cn">Itabirito</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Santa Bárbara')"><span class="cn">Santa Bárbara</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Barão de Cocais')"><span class="cn">Barão de Cocais</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'São João del-Rei')"><span class="cn">São João del-Rei</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Barbacena')"><span class="cn">Barbacena</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Tiradentes')"><span class="cn">Tiradentes</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Carandaí')"><span class="cn">Carandaí</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Antônio Carlos')"><span class="cn">Antônio Carlos</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Curvelo')"><span class="cn">Curvelo</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Corinto')"><span class="cn">Corinto</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Abaeté')"><span class="cn">Abaeté</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Pompéu')"><span class="cn">Pompéu</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Paraopeba')"><span class="cn">Paraopeba</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Três Marias')"><span class="cn">Três Marias</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Diamantina')"><span class="cn">Diamantina</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Araçuaí')"><span class="cn">Araçuaí</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Teófilo Otoni')"><span class="cn">Teófilo Otoni</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Almenara')"><span class="cn">Almenara</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Pedra Azul')"><span class="cn">Pedra Azul</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Capelinha')"><span class="cn">Capelinha</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Turmalina')"><span class="cn">Turmalina</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Serro')"><span class="cn">Serro</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Medina')"><span class="cn">Medina</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Jequitinhonha')"><span class="cn">Jequitinhonha</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Itamarandiba')"><span class="cn">Itamarandiba</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Unaí')"><span class="cn">Unaí</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Paracatu')"><span class="cn">Paracatu</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'João Pinheiro')"><span class="cn">João Pinheiro</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Buritis')"><span class="cn">Buritis</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Vazante')"><span class="cn">Vazante</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Arinos')"><span class="cn">Arinos</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Nanuque')"><span class="cn">Nanuque</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Carlos Chagas')"><span class="cn">Carlos Chagas</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Ataléia')"><span class="cn">Ataléia</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Malacacheta')"><span class="cn">Malacacheta</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Águas Formosas')"><span class="cn">Águas Formosas</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Aimorés')"><span class="cn">Aimorés</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Resplendor')"><span class="cn">Resplendor</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Conselheiro Pena')"><span class="cn">Conselheiro Pena</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Mantena')"><span class="cn">Mantena</span><span class="cq"></span></div>
+      <div class="cidade-chip" onclick="filtrarCidade(this,'Galiléia')"><span class="cn">Galiléia</span><span class="cq"></span></div>
+    </div>
+  </div>
+
+  <div class="divisor"></div>
+
+  <div class="porque">
+    <div class="porque-inner">
+      <div class="porque-titulo">Por que usar o MinasAutos?</div>
+      <div class="porque-sub">Feito pra quem é de Minas, pensa como mineiro.</div>
+      <div class="vantagens">
+        <div class="vantagem"><div class="v-icon">🎯</div><div class="v-texto"><strong>Só Minas Gerais</strong><p>Nada de anúncio de outro estado misturado. Aqui é tudo perto de você.</p></div></div>
+        <div class="vantagem"><div class="v-icon">💰</div><div class="v-texto"><strong>100% gratuito</strong><p>Sem taxa, sem cartão, sem pegadinha. Anunciou, tá no ar em minutos.</p></div></div>
+        <div class="vantagem"><div class="v-icon">📱</div><div class="v-texto"><strong>Feito pro celular</strong><p>Tira a foto, preenche os dados e publica. Tudo pelo celular mesmo.</p></div></div>
+        <div class="vantagem"><div class="v-icon">💬</div><div class="v-texto"><strong>Direto no WhatsApp</strong><p>Sem intermediário. Comprador fala direto com o vendedor.</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta">
+    <h2>Venda seu veículo<br>mais rápido <span>no MinasAutos</span></h2>
+    <p>Milhares de mineiros buscando veículos todo dia</p>
+    <div class="cta-steps">
+      <div class="step"><div class="step-num">1</div><div class="step-label">Foto</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-label">Dados</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-label">No ar!</div></div>
+    </div>
+    <button class="btn-cta" onclick="abrirModalAnunciar()">Anunciar meu veículo grátis</button>
+  </div>
+
+  <footer>
+    <div class="f-logo">Minas<span>Autos</span></div>
+    <div class="f-tag">A plataforma de veículos de Minas Gerais</div>
+    <div class="f-links">
+    <a onclick="abrirModalAnunciar()">Anunciar grátis</a>
+    <a onclick="abrirRevendas()">Planos revendas</a>
+    <a href="https://wa.me/5531999999999" target="_blank">Fale conosco</a>
+    <a>Termos de uso</a>
+    <a>Privacidade</a>
+  </div>
+    <div class="f-copy">© 2026 MinasAutos · minasautos.com.br</div>
+  </footer>
+</div>
+
+<!-- MODAL ANUNCIAR -->
+<div class="overlay" id="ov-anunciar" onclick="fecharFora(event,'ov-anunciar')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-titulo">Anunciar veículo</div>
+      <button class="modal-fechar" onclick="fecharModalAnunciar()">✕</button>
+    </div>
+    <div class="campo"><label>Tipo de veículo</label><select id="a-tipo"><option value="carro">🚗 Carro</option><option value="moto">🏍️ Moto</option><option value="caminhao">🚛 Caminhão / Van</option><option value="outro">Outro</option></select></div>
+    <div class="campo-2col">
+      <div class="campo"><label>Marca *</label><select id="a-marca"><option value="">Selecione</option><option>Fiat</option><option>Volkswagen</option><option>Chevrolet</option><option>Honda</option><option>Toyota</option><option>Hyundai</option><option>Renault</option><option>Jeep</option><option>Yamaha</option><option>Suzuki</option><option>Kawasaki</option><option>Outra</option></select></div>
+      <div class="campo"><label>Modelo *</label><input type="text" id="a-modelo" placeholder="Ex: Argo Drive"></div>
+    </div>
+    <div class="campo-2col">
+      <div class="campo"><label>Ano *</label><input type="number" id="a-ano" placeholder="2021" min="1980" max="2026"></div>
+      <div class="campo"><label>Quilometragem *</label><input type="number" id="a-km" placeholder="45000" min="0"></div>
+    </div>
+    <div class="campo-2col">
+      <div class="campo"><label>Combustível</label><select id="a-comb"><option>Flex</option><option>Gasolina</option><option>Etanol</option><option>Diesel</option><option>Elétrico</option></select></div>
+      <div class="campo"><label>Câmbio</label><select id="a-cambio"><option>Manual</option><option>Automático</option><option>CVT</option></select></div>
+    </div>
+    <div class="campo"><label>Preço (R$) *</label><input type="number" id="a-preco" placeholder="Ex: 65000" min="0"></div>
+    <div class="campo"><label>Cidade em MG *</label><input type="text" id="cidade-form-input" class="cidade-search" placeholder="🔎 Digite a cidade em MG" autocomplete="off">
+      <input type="hidden" id="a-cidade-val"></div>
+    <div class="campo"><label>Seu nome *</label><input type="text" id="a-nome" placeholder="Nome completo"></div>
+    <div class="campo"><label>WhatsApp *</label><input type="tel" id="a-wpp" placeholder="(31) 99999-9999"></div>
+    <div class="campo"><label>Descrição</label><textarea id="a-desc" placeholder="Estado do veículo, revisões, acessórios, motivo da venda..."></textarea></div>
+    <div class="troca-check-wrap" onclick="document.getElementById('a-troca').click()">
+      <input type="checkbox" id="a-troca">
+      <div>
+        <span class="troca-check-label">🔄 Aceito troca</span>
+        <span class="troca-check-sub">Marque se aceita trocar por outro veículo</span>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label>Fotos do veículo</label>
+      <div class="upload-area" onclick="document.getElementById('input-fotos').click()">
+        <div class="upload-icon">📷</div>
+        <div class="upload-texto">Toque para adicionar fotos<br><strong>Até 8 fotos · JPG ou PNG</strong></div>
+      </div>
+      <input type="file" id="input-fotos" multiple accept="image/*" onchange="previewFotos(this)">
+      <div class="fotos-preview" id="fotos-preview"></div>
+    </div>
+    <button class="btn-publicar" id="btn-pub" onclick="publicar()">✅ Publicar anúncio grátis</button>
+    <div class="modal-nota">Anúncio fica no ar por 60 dias · Renovação gratuita</div>
+  </div>
+</div>
+
+<!-- MODAL DETALHE -->
+<div class="overlay" id="ov-detalhe" onclick="fecharFora(event,'ov-detalhe')">
+  <div class="modal-detalhe" id="detalhe-inner"></div>
+</div>
+
+<!-- MODAL MEUS ANÚNCIOS -->
+<div class="overlay" id="ov-meus" onclick="fecharFora(event,'ov-meus')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-titulo">👤 Meus anúncios</div>
+      <button class="modal-fechar" onclick="fecharOverlay('ov-meus')">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--sub);margin-bottom:16px">Digite seu WhatsApp para ver e gerenciar seus anúncios.</p>
+    <div class="meus-busca">
+      <input type="tel" id="meus-tel" placeholder="(31) 99999-9999" onkeydown="if(event.key==='Enter')buscarMeus()">
+      <button class="btn-buscar-tel" onclick="buscarMeus()">Buscar</button>
+    </div>
+    <div id="meus-lista"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<!-- MODAL CHAT VENDEDOR -->
+<div class="overlay" id="ov-chat-vendedor" onclick="fecharFora(event,'ov-chat-vendedor')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-titulo" id="chat-v-titulo">💬 Mensagens</div>
+      <button class="modal-fechar" onclick="fecharOverlay('ov-chat-vendedor')">✕</button>
+    </div>
+    <div class="chat-msgs" id="chat-v-msgs" style="max-height:320px"></div>
+    <div class="chat-form" style="margin-top:12px">
+      <div class="chat-input-row">
+        <textarea class="chat-input" id="chat-v-texto" placeholder="Responder como vendedor..." rows="2" maxlength="500"></textarea>
+        <button class="btn-chat-send" onclick="responderVendedor()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AUTH (LOGIN / CADASTRO) -->
+<div class="overlay" id="ov-auth" onclick="fecharFora(event,'ov-auth')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-titulo" id="auth-titulo">Entrar</div>
+      <button class="modal-fechar" onclick="fecharOverlay('ov-auth')">✕</button>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab ativo" onclick="setAuthTab('login',this)">Entrar</button>
+      <button class="auth-tab" onclick="fecharOverlay('ov-auth');abrirCadastro()">Cadastrar</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="tab-login">
+      <p style="font-size:13px;color:var(--sub);margin-bottom:18px">Digite seu telefone para acessar sua conta.</p>
+      <div class="campo">
+        <label>Seu WhatsApp</label>
+        <input type="tel" id="login-tel" placeholder="(31) 99999-9999" onkeydown="if(event.key==='Enter')fazerLogin()">
+      </div>
+      <button class="btn-publicar" onclick="fazerLogin()">Entrar →</button>
+    </div>
+
+    <!-- CADASTRO -->
+    <div id="tab-cadastro" style="display:none">
+      <p style="font-size:13px;color:var(--sub);margin-bottom:18px">Crie sua conta gratuita para anunciar e negociar.</p>
+      <div class="campo">
+        <label>Seu nome *</label>
+        <input type="text" id="cad-nome" placeholder="Nome completo">
+      </div>
+      <div class="campo">
+        <label>WhatsApp *</label>
+        <input type="tel" id="cad-tel" placeholder="(31) 99999-9999">
+      </div>
+      <div class="campo">
+        <label>Cidade em MG *</label>
+        <input type="text" id="cidade-cad-input" class="cidade-search" placeholder="🔎 Digite a cidade em MG" autocomplete="off">
+      <input type="hidden" id="cad-cidade-val">
+      </div>
+      <button class="btn-publicar" onclick="fazerCadastro()">Criar minha conta →</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PERFIL -->
+<div class="overlay" id="ov-perfil" onclick="fecharFora(event,'ov-perfil')">
+  <div class="modal" style="padding:0 0 52px">
+    <div style="padding:12px 16px 0;display:flex;justify-content:flex-end">
+      <button class="modal-fechar" onclick="fecharOverlay('ov-perfil')" style="margin:0">✕</button>
+    </div>
+    <div class="perfil-header">
+      <div class="perfil-avatar-grande" id="perfil-avatar-grande">?</div>
+      <div class="perfil-nome" id="perfil-nome-header">—</div>
+      <div class="perfil-cidade" id="perfil-cidade-header">—</div>
+      <div class="perfil-tel" id="perfil-tel-header">—</div>
+    </div>
+    <div class="perfil-corpo">
+      <div class="perfil-secao-titulo">
+        Minha conta
+        <button class="btn-sair" onclick="fazerLogout()">Sair</button>
+      </div>
+      <div class="perfil-stats">
+        <div class="perfil-stat"><strong id="perfil-cnt-anuncios">0</strong><span>Anúncios</span></div>
+        <div class="perfil-stat"><strong id="perfil-cnt-ativos">0</strong><span>Ativos</span></div>
+      </div>
+
+      <div class="perfil-tabs">
+        <button class="perfil-tab ativo" data-tab="anuncios" onclick="setPerfilTab('anuncios')">🚗 Anúncios</button>
+        <button class="perfil-tab" data-tab="favs" onclick="setPerfilTab('favs')">❤️ Favoritos</button>
+        <button class="perfil-tab" data-tab="editar" onclick="setPerfilTab('editar')">✏️ Editar</button>
+      </div>
+
+      <div id="perfil-tab-anuncios">
+        <div id="perfil-anuncios-lista"><div class="loading"><div class="spinner"></div></div></div>
+        <button class="btn-publicar" style="margin-top:16px" onclick="fecharOverlay('ov-perfil');anunciarComLogin()">+ Anunciar novo veículo</button>
+      </div>
+
+      <div id="perfil-tab-favs" style="display:none">
+        <div id="perfil-favs-lista"><div class="loading"><div class="spinner"></div></div></div>
+      </div>
+
+      <div id="perfil-tab-editar" style="display:none">
+        <div class="campo"><label>Nome</label><input type="text" id="edit-nome" placeholder="Seu nome"></div>
+        <div class="campo"><label>Email</label><input type="email" id="edit-email" placeholder="seu@email.com"></div>
+        <div class="campo">
+          <label>Cidade</label>
+          <div class="cidade-search-wrap" style="position:relative">
+            <input type="text" id="edit-cidade-input" class="cidade-search" placeholder="📍 Sua cidade em MG" autocomplete="off">
+            <input type="hidden" id="edit-cidade-val">
+          </div>
+        </div>
+        <button class="btn-publicar" onclick="salvarPerfil()">💾 Salvar alterações</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PÁGINA DE CADASTRO -->
+<div class="pg-cadastro" id="pg-cadastro">
+  <nav class="cad-nav">
+    <div class="cad-nav-logo">Minas<span>Autos</span></div>
+    <button class="btn-voltar" onclick="fecharCadastro()">← Voltar</button>
+  </nav>
+
+  <div class="cad-hero">
+    <h1>Crie sua conta<br>no MinasAutos</h1>
+    <p>Gratuito, rápido e feito para o mineiro</p>
+    <div class="cad-beneficios">
+      <div class="cad-ben">🚗<span>Anuncie grátis</span></div>
+      <div class="cad-ben">💬<span>Chat com vendedores</span></div>
+      <div class="cad-ben">📱<span>Gerencie seus anúncios</span></div>
+    </div>
+  </div>
+
+  <div class="cad-form-wrap">
+    <div class="cad-card">
+      <div class="cad-titulo">Seus dados</div>
+      <div class="cad-subtitulo">Preencha as informações abaixo para criar sua conta</div>
+
+      <div class="campo">
+        <label>Nome completo *</label>
+        <input type="text" id="pg-cad-nome" placeholder="Como você se chama?">
+      </div>
+
+      <div class="campo">
+        <label>WhatsApp *</label>
+        <input type="tel" id="pg-cad-tel" placeholder="(31) 99999-9999">
+      </div>
+
+      <div class="campo">
+        <label>Email</label>
+        <input type="email" id="pg-cad-email" placeholder="seu@email.com">
+      </div>
+
+      <div class="campo">
+        <label>Cidade em MG *</label>
+        <div class="cidade-search-wrap" style="position:relative">
+          <input type="text" id="pg-cidade-input" class="cidade-search" placeholder="📍 Digite sua cidade em MG" autocomplete="off">
+          <input type="hidden" id="pg-cidade-val">
+        </div>
+      </div>
+
+      <button class="btn-publicar" id="btn-pg-cadastrar" onclick="fazerCadastroPagina()" style="margin-top:8px">
+        Criar minha conta grátis →
+      </button>
+
+      <div class="cad-termos">
+        Ao criar sua conta você concorda com nossos <a>Termos de Uso</a> e <a>Política de Privacidade</a>
+      </div>
+
+      <div class="cad-divider"><span>já tem conta?</span></div>
+
+      <button onclick="fecharCadastro();abrirAuth()" style="width:100%;padding:14px;background:var(--cinza);color:var(--texto);font-weight:700;font-size:15px;border:none;border-radius:12px;cursor:pointer">
+        Entrar na minha conta
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- WHATSAPP FLUTUANTE -->
+<a class="wpp-float" href="https://wa.me/5531999999999?text=Olá! Preciso de ajuda com o MinasAutos." target="_blank">
+  💬
+  <span class="wpp-float-tooltip">Fale conosco</span>
+</a>
+
+<!-- MODAL DENÚNCIA -->
+<div class="overlay" id="ov-denuncia" onclick="fecharFora(event,'ov-denuncia')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-titulo">🚨 Denunciar anúncio</div>
+      <button class="modal-fechar" onclick="fecharOverlay('ov-denuncia')">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--sub);margin-bottom:20px">Nos ajude a manter o MinasAutos seguro. Qual o problema com esse anúncio?</p>
+    <div class="campo">
+      <label>Motivo da denúncia</label>
+      <select id="denuncia-motivo">
+        <option value="">Selecione o motivo</option>
+        <option>Anúncio falso ou golpe</option>
+        <option>Preço muito abaixo do mercado (suspeito)</option>
+        <option>Fotos falsas ou de outro veículo</option>
+        <option>Veículo já vendido mas anúncio ativo</option>
+        <option>Informações incorretas ou enganosas</option>
+        <option>Conteúdo impróprio ou ofensivo</option>
+        <option>Outro motivo</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label>Detalhes (opcional)</label>
+      <textarea id="denuncia-detalhe" placeholder="Descreva o problema com mais detalhes..."></textarea>
+    </div>
+    <div class="campo">
+      <label>Seu WhatsApp (para retorno)</label>
+      <input type="tel" id="denuncia-tel" placeholder="(31) 99999-9999">
+    </div>
+    <button class="btn-publicar" onclick="enviarDenuncia()">🚨 Enviar denúncia</button>
+    <div class="modal-nota">Sua denúncia será analisada em até 24h</div>
+  </div>
+</div>
+
+<!-- MODAL DESTAQUE -->
+<div class="overlay" id="ov-destaque" onclick="fecharFora(event,'ov-destaque')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-titulo">⭐ Destacar anúncio</div>
+      <button class="modal-fechar" onclick="fecharOverlay('ov-destaque')">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--sub);margin-bottom:20px">Anúncios em destaque aparecem no topo e recebem até <strong>5x mais visualizações</strong>.</p>
+    <div class="planos-grid">
+      <div class="plano-card" onclick="selecionarPlano(this,'7dias')" id="plano-7">
+        <div class="plano-nome">🚀 Destaque Rápido</div>
+        <div class="plano-preco">R$ 19,90 <small>/ 7 dias</small></div>
+        <div class="plano-beneficios">
+          <div class="plano-ben">Aparece no topo por 7 dias</div>
+          <div class="plano-ben">Badge ⭐ Destaque no anúncio</div>
+          <div class="plano-ben">Mais visibilidade na busca</div>
+        </div>
+      </div>
+      <div class="plano-card popular" onclick="selecionarPlano(this,'15dias')" id="plano-15">
+        <div class="plano-nome">💎 Destaque Plus</div>
+        <div class="plano-preco">R$ 29,90 <small>/ 15 dias</small></div>
+        <div class="plano-beneficios">
+          <div class="plano-ben">Aparece no topo por 15 dias</div>
+          <div class="plano-ben">Badge ⭐ Destaque no anúncio</div>
+          <div class="plano-ben">Prioridade máxima na busca</div>
+          <div class="plano-ben">Notificação para usuários da cidade</div>
+        </div>
+      </div>
+      <div class="plano-card" onclick="selecionarPlano(this,'30dias')" id="plano-30">
+        <div class="plano-nome">👑 Destaque Premium</div>
+        <div class="plano-preco">R$ 49,90 <small>/ 30 dias</small></div>
+        <div class="plano-beneficios">
+          <div class="plano-ben">Aparece no topo por 30 dias</div>
+          <div class="plano-ben">Badge ⭐ Destaque no anúncio</div>
+          <div class="plano-ben">Prioridade máxima na busca</div>
+          <div class="plano-ben">Notificação para usuários da cidade</div>
+          <div class="plano-ben">Relatório de visualizações</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-publicar" onclick="contratarDestaque()">Quero destacar meu anúncio →</button>
+    <div class="modal-nota">O pagamento é feito via PIX após a confirmação</div>
+  </div>
+</div>
+
+<!-- MODAL REVENDAS -->
+<div class="overlay" id="ov-revendas" onclick="fecharFora(event,'ov-revendas')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-titulo">🏪 Planos para Revendas</div>
+      <button class="modal-fechar" onclick="fecharOverlay('ov-revendas')">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--sub);margin-bottom:20px">Planos especiais para lojas e revendas de veículos em Minas Gerais.</p>
+    <div class="revenda-planos">
+      <div class="revenda-plano">
+        <div class="rp-nome">🥉 Plano Básico</div>
+        <div class="rp-preco">R$ 79,90<small style="font-size:13px;color:var(--sub);font-weight:400"> /mês</small></div>
+        <div class="rp-desc">✓ Até 10 anúncios ativos<br>✓ Perfil de revenda verificado<br>✓ Badge "Revenda Oficial"<br>✓ Suporte via WhatsApp</div>
+      </div>
+      <div class="revenda-plano" style="border-color:var(--r);background:var(--rl)">
+        <div style="font-size:10px;font-weight:700;color:var(--r);margin-bottom:6px">🔥 MAIS POPULAR</div>
+        <div class="rp-nome">🥈 Plano Profissional</div>
+        <div class="rp-preco">R$ 149,90<small style="font-size:13px;color:var(--sub);font-weight:400"> /mês</small></div>
+        <div class="rp-desc">✓ Até 30 anúncios ativos<br>✓ Perfil de revenda verificado<br>✓ Badge "Revenda Oficial"<br>✓ 2 destaques mensais inclusos<br>✓ Relatório mensal de acessos<br>✓ Suporte prioritário</div>
+      </div>
+      <div class="revenda-plano">
+        <div class="rp-nome">🥇 Plano Premium</div>
+        <div class="rp-preco">R$ 249,90<small style="font-size:13px;color:var(--sub);font-weight:400"> /mês</small></div>
+        <div class="rp-desc">✓ Anúncios ilimitados<br>✓ Perfil de revenda verificado<br>✓ Badge "Revenda Oficial"<br>✓ 5 destaques mensais inclusos<br>✓ Banner na página da cidade<br>✓ Relatório completo de acessos<br>✓ Suporte prioritário 24h</div>
+      </div>
+    </div>
+    <button class="btn-publicar" onclick="contratarRevenda()">Quero ser uma revenda parceira →</button>
+    <div class="modal-nota">Entre em contato pelo WhatsApp para contratar</div>
+  </div>
+</div>
+
+<!-- ANÚNCIO EXPIRADO -->
+<div class="pg-expirado" id="pg-expirado">
+  <div class="expirado-card">
+    <div class="expirado-icon">😕</div>
+    <div class="expirado-titulo">Anúncio não encontrado</div>
+    <div class="expirado-sub">Este anúncio pode ter sido removido, vendido ou expirado. Mas temos muitos outros veículos esperando por você!</div>
+    <button class="btn-publicar" onclick="document.getElementById('pg-expirado').classList.remove('aberta');voltarHome()">Ver outros anúncios</button>
+    <button onclick="abrirModalAnunciar()" style="width:100%;padding:14px;background:var(--cinza);color:var(--texto);font-weight:700;font-size:15px;border:none;border-radius:12px;cursor:pointer;margin-top:10px">+ Anunciar meu veículo</button>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="js/extras.js"></script>
+</body>
+</html>
